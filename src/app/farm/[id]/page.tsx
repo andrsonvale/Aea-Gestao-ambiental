@@ -20,7 +20,7 @@ export default function FarmSurveyPage({ params }: { params: { id: string } }) {
         <div className="mb-8">
              <Link href="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="h-4 w-4" />
-                Voltar para Fazendas
+                Voltar
             </Link>
         </div>
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">

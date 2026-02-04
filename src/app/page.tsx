@@ -16,7 +16,7 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold font-headline text-primary">
-              Fazendas
+              A&A GESTÃO AMBIENTAL
             </h1>
             <p className="text-muted-foreground mt-2">
               Gerencie as pesquisas de suas fazendas.
