@@ -14,4 +14,7 @@ export const formSchema = z.object({
     required_error: "Por favor, selecione um nível de satisfação.",
   }),
   featureRequest: z.string().max(500, { message: "Os comentários não devem exceder 500 caracteres." }).optional().default(''),
+  additionalQuestions: z.array(z.object({
+    text: z.string().min(1, { message: "Este campo não pode estar vazio." })
+  })).optional(),
 });

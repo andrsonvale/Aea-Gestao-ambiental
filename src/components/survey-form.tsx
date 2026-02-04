@@ -1,11 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import type { z } from "zod";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CalendarIcon, Loader2 } from "lucide-react";
+import { CalendarIcon, Loader2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ const defaultValues: Partial<SurveyFormValues> = {
   name: "",
   email: "",
   featureRequest: "",
+  additionalQuestions: [],
 };
 
 export function SurveyForm() {
@@ -50,6 +51,11 @@ export function SurveyForm() {
     resolver: zodResolver(formSchema),
     defaultValues,
     mode: "onChange",
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "additionalQuestions",
   });
 
   const onSubmit = async (data: SurveyFormValues) => {
@@ -235,6 +241,57 @@ export function SurveyForm() {
             </FormItem>
           )}
         />
+        
+        <div className="space-y-4 rounded-lg border p-4">
+          <div className="space-y-1">
+            <FormLabel>Perguntas ou Comentários Adicionais</FormLabel>
+            <FormDescription>
+              Use o botão abaixo para adicionar mais perguntas ou comentários.
+            </FormDescription>
+          </div>
+          <div className="space-y-2">
+            {fields.map((field, index) => (
+              <FormField
+                control={form.control}
+                key={field.id}
+                name={`additionalQuestions.${index}.text`}
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="flex items-start gap-2">
+                      <FormControl>
+                        <Textarea
+                          placeholder="Escreva sua pergunta ou comentário aqui..."
+                          className="resize-y"
+                          {...field}
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => remove(index)}
+                        className="shrink-0"
+                      >
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Remover pergunta</span>
+                      </Button>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ))}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => append({ text: "" })}
+          >
+            Adicionar Campo
+          </Button>
+        </div>
+
         <Button type="submit" disabled={form.formState.isSubmitting} className="w-full md:w-auto">
           {form.formState.isSubmitting && (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
