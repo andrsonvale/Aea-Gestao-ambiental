@@ -1,11 +1,20 @@
-'use client'; // Needs to be a client component for hooks
+'use client'; 
 
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { SurveyForm } from "@/components/survey-form";
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase'; // new imports
-import { doc } from 'firebase/firestore'; // new import
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection } from '@/firebase';
+import { doc, collection, orderBy, query } from 'firebase/firestore';
+import { Separator } from '@/components/ui/separator';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import type { Timestamp } from 'firebase/firestore';
+
+interface Survey {
+    submittedAt: Timestamp;
+    questions: { question: string; answer: string }[];
+}
 
 export default function FarmSurveyPage({ params }: { params: { id: string } }) {
   const { user } = useUser();
@@ -16,9 +25,17 @@ export default function FarmSurveyPage({ params }: { params: { id: string } }) {
       return doc(firestore, 'users', user.uid, 'farms', params.id);
   }, [firestore, user, params.id]);
 
-  const { data: farm, isLoading } = useDoc<{name: string}>(farmDocRef);
+  const { data: farm, isLoading: isLoadingFarm } = useDoc<{name: string}>(farmDocRef);
 
-  if (isLoading) {
+  const surveysQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    const surveysCollection = collection(firestore, 'users', user.uid, 'farms', params.id, 'surveys');
+    return query(surveysCollection, orderBy('submittedAt', 'desc'));
+  }, [firestore, user, params.id]);
+
+  const { data: surveys, isLoading: isLoadingSurveys } = useCollection<Survey>(surveysQuery);
+
+  if (isLoadingFarm) {
       return <div className="flex items-center justify-center min-h-screen"><p>Carregando fazenda...</p></div>
   }
 
@@ -27,7 +44,7 @@ export default function FarmSurveyPage({ params }: { params: { id: string } }) {
   }
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 md:p-8">
+    <main className="flex flex-col items-center min-h-screen p-4 sm:p-6 md:p-8">
       <div className="w-full max-w-4xl">
         <div className="mb-8">
              <Link href="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
@@ -40,15 +57,58 @@ export default function FarmSurveyPage({ params }: { params: { id: string } }) {
             <h1 className="text-3xl md:text-4xl font-bold font-headline text-primary">
               Pesquisa: {farm.name}
             </h1>
-            <p className="text-muted-foreground mt-2">Crie e envie suas perguntas para esta fazenda.</p>
+            <p className="text-muted-foreground mt-2">Crie e envie novas pesquisas e veja o histórico.</p>
           </div>
-          {/* StatusIndicator removed */}
         </div>
-        <Card className="w-full shadow-lg">
-          <CardContent className="pt-6">
-            <SurveyForm farmId={params.id} />
-          </CardContent>
+        
+        <Card className="w-full shadow-lg mb-8">
+            <CardHeader>
+                <CardTitle>Criar Nova Pesquisa</CardTitle>
+                <CardDescription>Adicione perguntas e respostas para registrar uma nova pesquisa.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <SurveyForm farmId={params.id} />
+            </CardContent>
         </Card>
+
+        <Separator className="my-12" />
+
+        <div className="space-y-8">
+            <div>
+                <h2 className="text-2xl font-bold">Histórico de Pesquisas</h2>
+                <p className="text-muted-foreground mt-2">Veja todas as pesquisas já enviadas para esta fazenda.</p>
+            </div>
+
+            {isLoadingSurveys && <p>Carregando pesquisas...</p>}
+
+            {surveys && surveys.length > 0 ? (
+                <div className="space-y-6">
+                    {surveys.map((survey) => (
+                        <Card key={survey.id}>
+                            <CardHeader>
+                                <CardTitle className="text-lg">Pesquisa de {format(survey.submittedAt.toDate(), "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ul className="space-y-4">
+                                    {survey.questions.map((item, index) => (
+                                        <li key={index} className="p-4 border rounded-lg bg-muted/20">
+                                            <p className="font-semibold text-primary">{item.question}</p>
+                                            <p className="text-foreground mt-2">{item.answer}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            ) : !isLoadingSurveys && (
+                 <div className="text-center text-muted-foreground py-16 border rounded-lg bg-card">
+                    <p>Nenhuma pesquisa enviada.</p>
+                    <p className="text-sm">Use o formulário acima para criar a primeira.</p>
+                </div>
+            )}
+        </div>
+
       </div>
     </main>
   );
