@@ -1,6 +1,7 @@
 'use client'; 
 
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { SurveyForm } from "@/components/survey-form";
@@ -16,27 +17,28 @@ interface Survey {
     questions: { question: string; answer: string }[];
 }
 
-export default function FarmSurveyPage({ params }: { params: { id: string } }) {
-  const id = params.id;
+export default function FarmSurveyPage() {
+  const params = useParams();
+  const id = params.id as string;
   const { user } = useUser();
   const firestore = useFirestore();
 
   const farmDocRef = useMemoFirebase(() => {
-      if (!user) return null;
+      if (!user || !id) return null;
       return doc(firestore, 'users', user.uid, 'farms', id);
   }, [firestore, user, id]);
 
   const { data: farm, isLoading: isLoadingFarm } = useDoc<{name: string}>(farmDocRef);
 
   const surveysQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !id) return null;
     const surveysCollection = collection(firestore, 'users', user.uid, 'farms', id, 'surveys');
     return query(surveysCollection, orderBy('submittedAt', 'desc'));
   }, [firestore, user, id]);
 
   const { data: surveys, isLoading: isLoadingSurveys } = useCollection<Survey>(surveysQuery);
 
-  if (isLoadingFarm) {
+  if (isLoadingFarm || !id) {
       return <div className="flex items-center justify-center min-h-screen"><p>Carregando fazenda...</p></div>
   }
 
