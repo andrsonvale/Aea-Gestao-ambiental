@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { SurveyForm } from "@/components/survey-form";
 import { StatusIndicator } from "@/components/status-indicator";
 
@@ -16,11 +16,7 @@ export default function Home() {
           <StatusIndicator />
         </div>
         <Card className="w-full shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-2xl">Crie Suas Perguntas</CardTitle>
-            <CardDescription>Crie perguntas e depois adicione as respostas.</CardDescription>
-          </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <SurveyForm />
           </CardContent>
         </Card>
