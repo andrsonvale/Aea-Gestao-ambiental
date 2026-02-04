@@ -17,21 +17,22 @@ interface Survey {
 }
 
 export default function FarmSurveyPage({ params }: { params: { id: string } }) {
+  const id = params.id;
   const { user } = useUser();
   const firestore = useFirestore();
 
   const farmDocRef = useMemoFirebase(() => {
       if (!user) return null;
-      return doc(firestore, 'users', user.uid, 'farms', params.id);
-  }, [firestore, user, params.id]);
+      return doc(firestore, 'users', user.uid, 'farms', id);
+  }, [firestore, user, id]);
 
   const { data: farm, isLoading: isLoadingFarm } = useDoc<{name: string}>(farmDocRef);
 
   const surveysQuery = useMemoFirebase(() => {
     if (!user) return null;
-    const surveysCollection = collection(firestore, 'users', user.uid, 'farms', params.id, 'surveys');
+    const surveysCollection = collection(firestore, 'users', user.uid, 'farms', id, 'surveys');
     return query(surveysCollection, orderBy('submittedAt', 'desc'));
-  }, [firestore, user, params.id]);
+  }, [firestore, user, id]);
 
   const { data: surveys, isLoading: isLoadingSurveys } = useCollection<Survey>(surveysQuery);
 
@@ -67,7 +68,7 @@ export default function FarmSurveyPage({ params }: { params: { id: string } }) {
                 <CardDescription>Adicione perguntas e respostas para registrar uma nova pesquisa.</CardDescription>
             </CardHeader>
             <CardContent>
-                <SurveyForm farmId={params.id} />
+                <SurveyForm farmId={id} />
             </CardContent>
         </Card>
 
