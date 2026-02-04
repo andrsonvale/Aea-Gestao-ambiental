@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { OfflineSyncProvider } from "@/contexts/offline-sync-context";
 
 export const metadata: Metadata = {
-  title: "Formulário Offline",
-  description: "Um formulário que funciona offline, construído com Next.js e Firebase.",
+  title: "A&A Gestão ambiental",
+  description: "Aplicativo da A&A Gestão ambiental para criação de perguntas.",
 };
 
 export default function RootLayout({

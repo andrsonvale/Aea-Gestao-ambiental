@@ -9,9 +9,9 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold font-headline text-primary">
-              Criador de Perguntas Dinâmico
+              A&A Gestão ambiental
             </h1>
-            <p className="text-muted-foreground mt-2">Adicione e envie suas perguntas de forma fácil, mesmo offline.</p>
+            <p className="text-muted-foreground mt-2">Crie e envie suas perguntas de forma fácil, mesmo offline.</p>
           </div>
           <StatusIndicator />
         </div>
