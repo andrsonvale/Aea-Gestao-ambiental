@@ -1,14 +1,17 @@
 import { z } from "zod";
 
 export const formSchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
-  email: z.string().email({ message: "Please enter a valid email." }),
-  age: z.coerce.number().min(18, { message: "You must be at least 18." }).max(120, { message: "Please enter a valid age."}),
+  name: z.string().min(2, { message: "O nome deve ter pelo menos 2 caracteres." }),
+  email: z.string().email({ message: "Por favor, insira um e-mail válido." }),
+  age: z.coerce.number().min(18, { message: "Você deve ter pelo menos 18 anos." }).max(120, { message: "Por favor, insira uma idade válida."}),
   surveyDate: z.date({
-    required_error: "A date for the survey is required.",
+    required_error: "A data da pesquisa é obrigatória.",
   }),
-  satisfaction: z.string({
-    required_error: "Please select a satisfaction level.",
+  productQuality: z.string({
+    required_error: "Por favor, selecione um nível de satisfação.",
   }),
-  comments: z.string().max(500, { message: "Comments must not exceed 500 characters." }).optional().default(''),
+  supportRating: z.string({
+    required_error: "Por favor, selecione um nível de satisfação.",
+  }),
+  featureRequest: z.string().max(500, { message: "Os comentários não devem exceder 500 caracteres." }).optional().default(''),
 });

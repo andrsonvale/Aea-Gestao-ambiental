@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { OfflineSyncProvider } from "@/contexts/offline-sync-context";
 
 export const metadata: Metadata = {
-  title: "Offline Form",
-  description: "A form that works offline, built with Next.js and Firebase.",
+  title: "Formulário Offline",
+  description: "Um formulário que funciona offline, construído com Next.js e Firebase.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
+    <html lang="pt-BR" className="h-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

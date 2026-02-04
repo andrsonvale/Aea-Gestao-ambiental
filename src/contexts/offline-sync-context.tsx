@@ -33,8 +33,8 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
     }
 
     toast({
-      title: "Syncing data...",
-      description: `Attempting to sync ${pending.length} pending submission(s).`,
+      title: "Sincronizando dados...",
+      description: `Tentando sincronizar ${pending.length} envio(s) pendente(s).`,
     });
 
     try {
@@ -43,7 +43,7 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
         offlineStore.clearPendingSubmissions();
         setPendingCount(0);
         toast({
-          title: "Sync complete!",
+          title: "Sincronização completa!",
           description: result.message,
         });
       } else {
@@ -52,8 +52,8 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Sync failed",
-        description: error instanceof Error ? error.message : "Submissions remain queued.",
+        title: "Falha na sincronização",
+        description: error instanceof Error ? error.message : "Os envios permanecem na fila.",
       });
     }
   }, [toast]);
@@ -62,8 +62,8 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
     const handleOnline = () => {
       setIsOnline(true);
       toast({
-        title: "Back Online!",
-        description: "Your internet connection was restored.",
+        title: "De volta online!",
+        description: "Sua conexão com a internet foi restaurada.",
       });
       syncData();
     };
@@ -71,8 +71,8 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
     const handleOffline = () => {
       setIsOnline(false);
       toast({
-        title: "You are offline",
-        description: "Submissions will be saved locally and synced when you're back online.",
+        title: "Você está offline",
+        description: "Os envios serão salvos localmente e sincronizados quando você estiver online novamente.",
       });
     };
 
@@ -93,8 +93,8 @@ export function OfflineSyncProvider({ children }: { children: React.ReactNode })
     offlineStore.addPendingSubmission(data);
     setPendingCount((prev) => prev + 1);
     toast({
-      title: "Submission Saved Offline",
-      description: "Your data is saved and will be submitted automatically when you're online.",
+      title: "Pesquisa Salva Offline",
+      description: "Seus dados estão salvos e serão enviados automatically quando você estiver online.",
     });
   };
   

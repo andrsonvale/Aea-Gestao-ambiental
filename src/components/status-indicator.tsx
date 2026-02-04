@@ -10,7 +10,7 @@ export function StatusIndicator() {
   return (
     <div className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
       {pendingCount > 0 && (
-        <Badge variant="secondary">{pendingCount} pending</Badge>
+        <Badge variant="secondary">{pendingCount} pendente(s)</Badge>
       )}
       <div className="flex items-center gap-2">
         {isOnline ? (

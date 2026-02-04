@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { CalendarIcon, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ type SurveyFormValues = z.infer<typeof formSchema>;
 const defaultValues: Partial<SurveyFormValues> = {
   name: "",
   email: "",
-  comments: "",
+  featureRequest: "",
 };
 
 export function SurveyForm() {
@@ -58,8 +59,8 @@ export function SurveyForm() {
         const result = await syncSubmissions([serializableData]);
         if (result.success) {
           toast({
-            title: "Submission Successful!",
-            description: "Your survey has been submitted.",
+            title: "Pesquisa Enviada!",
+            description: "Sua pesquisa foi enviada com sucesso.",
           });
           form.reset(defaultValues);
         } else {
@@ -68,8 +69,8 @@ export function SurveyForm() {
       } catch (error) {
         toast({
           variant: "destructive",
-          title: "Submission Failed",
-          description: error instanceof Error ? error.message : "An unknown error occurred.",
+          title: "Falha no Envio",
+          description: error instanceof Error ? error.message : "Ocorreu um erro desconhecido.",
         });
       }
     } else {
@@ -87,9 +88,9 @@ export function SurveyForm() {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Full Name</FormLabel>
+                <FormLabel>Nome Completo</FormLabel>
                 <FormControl>
-                  <Input placeholder="John Doe" {...field} />
+                  <Input placeholder="João da Silva" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -102,7 +103,7 @@ export function SurveyForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="john.doe@example.com" {...field} />
+                  <Input type="email" placeholder="joao.silva@example.com" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -115,7 +116,7 @@ export function SurveyForm() {
             name="age"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Age</FormLabel>
+                <FormLabel>Idade</FormLabel>
                 <FormControl>
                   <Input type="number" placeholder="25" {...field} />
                 </FormControl>
@@ -128,7 +129,7 @@ export function SurveyForm() {
             name="surveyDate"
             render={({ field }) => (
               <FormItem className="flex flex-col pt-2">
-                <FormLabel>Date of Survey</FormLabel>
+                <FormLabel>Data da Pesquisa</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -140,9 +141,9 @@ export function SurveyForm() {
                         )}
                       >
                         {field.value ? (
-                          format(field.value, "PPP")
+                          format(field.value, "PPP", { locale: ptBR })
                         ) : (
-                          <span>Pick a date</span>
+                          <span>Escolha uma data</span>
                         )}
                         <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                       </Button>
@@ -157,6 +158,7 @@ export function SurveyForm() {
                         date > new Date() || date < new Date("1900-01-01")
                       }
                       initialFocus
+                      locale={ptBR}
                     />
                   </PopoverContent>
                 </Popover>
@@ -167,22 +169,22 @@ export function SurveyForm() {
         </div>
         <FormField
           control={form.control}
-          name="satisfaction"
+          name="productQuality"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Overall Satisfaction</FormLabel>
+              <FormLabel>Qualidade do Produto</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a satisfaction level" />
+                    <SelectValue placeholder="Selecione um nível de satisfação" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="very-satisfied">Very Satisfied</SelectItem>
-                  <SelectItem value="satisfied">Satisfied</SelectItem>
-                  <SelectItem value="neutral">Neutral</SelectItem>
-                  <SelectItem value="dissatisfied">Dissatisfied</SelectItem>
-                  <SelectItem value="very-dissatisfied">Very Dissatisfied</SelectItem>
+                  <SelectItem value="very-satisfied">Muito Satisfeito</SelectItem>
+                  <SelectItem value="satisfied">Satisfeito</SelectItem>
+                  <SelectItem value="neutral">Neutro</SelectItem>
+                  <SelectItem value="dissatisfied">Insatisfeito</SelectItem>
+                  <SelectItem value="very-dissatisfied">Muito Insatisfeito</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -191,19 +193,43 @@ export function SurveyForm() {
         />
         <FormField
           control={form.control}
-          name="comments"
+          name="supportRating"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Additional Comments</FormLabel>
+              <FormLabel>Avaliação do Suporte</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione um nível de satisfação" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="very-satisfied">Muito Satisfeito</SelectItem>
+                  <SelectItem value="satisfied">Satisfeito</SelectItem>
+                  <SelectItem value="neutral">Neutro</SelectItem>
+                  <SelectItem value="dissatisfied">Insatisfeito</SelectItem>
+                  <SelectItem value="very-dissatisfied">Muito Insatisfeito</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="featureRequest"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Sugestão de Funcionalidade</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Tell us what you think..."
+                  placeholder="Que funcionalidade você gostaria de ver melhorada ou adicionada?"
                   className="resize-none"
                   {...field}
                 />
               </FormControl>
               <FormDescription>
-                Your feedback is valuable to us.
+                Seu feedback é valioso para nós.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -213,7 +239,7 @@ export function SurveyForm() {
           {form.formState.isSubmitting && (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           )}
-          Submit Survey
+          Enviar Pesquisa
         </Button>
       </form>
     </Form>
