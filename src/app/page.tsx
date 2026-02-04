@@ -9,16 +9,16 @@ export default function Home() {
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold font-headline text-primary">
-              Pesquisa Offline-First
+              Criador de Perguntas Dinâmico
             </h1>
-            <p className="text-muted-foreground mt-2">Seus dados estão seguros, online ou offline.</p>
+            <p className="text-muted-foreground mt-2">Adicione e envie suas perguntas de forma fácil, mesmo offline.</p>
           </div>
           <StatusIndicator />
         </div>
         <Card className="w-full shadow-lg">
           <CardHeader>
-            <CardTitle className="text-2xl">Feedback do Cliente</CardTitle>
-            <CardDescription>Por favor, preencha o formulário abaixo para nos ajudar a melhorar.</CardDescription>
+            <CardTitle className="text-2xl">Crie Suas Perguntas</CardTitle>
+            <CardDescription>Adicione quantos campos de pergunta forem necessários.</CardDescription>
           </CardHeader>
           <CardContent>
             <SurveyForm />
