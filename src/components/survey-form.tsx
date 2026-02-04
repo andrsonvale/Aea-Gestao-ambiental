@@ -25,9 +25,9 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { useOfflineSync } from "@/contexts/offline-sync-context";
-import { syncSubmissions } from "@/app/actions";
 import { formSchema } from "@/lib/schema";
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 type SurveyFormValues = z.infer<typeof formSchema>;
 
@@ -35,10 +35,12 @@ const defaultValues: Partial<SurveyFormValues> = {
   questions: [],
 };
 
-export function SurveyForm() {
+export function SurveyForm({ farmId }: { farmId: string }) {
   const { toast } = useToast();
-  const { isOnline, addSubmissionToQueue } = useOfflineSync();
   const [newQuestionText, setNewQuestionText] = React.useState("");
+
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const form = useForm<SurveyFormValues>({
     resolver: zodResolver(formSchema),
@@ -65,38 +67,36 @@ export function SurveyForm() {
   };
 
   const onSubmit = async (data: SurveyFormValues) => {
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Não autenticado",
+        description: "Você precisa estar logado para enviar uma pesquisa.",
+      });
+      return;
+    }
     if (!data.questions || data.questions.length === 0) {
       toast({
           variant: "destructive",
           title: "Nenhuma pergunta",
-          description: "Adicione pelo menos uma pergunta antes de enviar.",
+          description: "Adicione e responda pelo menos uma pergunta antes de enviar.",
       });
       return;
     }
 
-    if (isOnline) {
-      try {
-        const result = await syncSubmissions([data]);
-        if (result.success) {
-          toast({
-            title: "Enviado com Sucesso!",
-            description: "Suas perguntas e respostas foram enviadas.",
-          });
-          form.reset(defaultValues);
-        } else {
-          throw new Error(result.message);
-        }
-      } catch (error) {
-        toast({
-          variant: "destructive",
-          title: "Falha no Envio",
-          description: error instanceof Error ? error.message : "Ocorreu um erro desconhecido.",
-        });
-      }
-    } else {
-      addSubmissionToQueue(data);
-      form.reset(defaultValues);
-    }
+    const surveysCollection = collection(firestore, 'users', user.uid, 'farms', farmId, 'surveys');
+    
+    addDocumentNonBlocking(surveysCollection, {
+        farmId: farmId,
+        submittedAt: serverTimestamp(),
+        questions: data.questions,
+    });
+    
+    toast({
+        title: "Enviado com Sucesso!",
+        description: "Sua pesquisa foi enviada.",
+    });
+    form.reset(defaultValues);
   };
 
   return (

@@ -8,15 +8,39 @@ import { Label } from '@/components/ui/label';
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase'; // new imports
+import { collection } from 'firebase/firestore'; // new import
+import React from 'react';
 
 
 export default function NewFarmPage() {
     const router = useRouter();
     const { toast } = useToast();
+    const { user } = useUser();
+    const firestore = useFirestore();
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        // In a real app, you would save this data to a database.
+        if (!user) {
+            toast({
+                variant: "destructive",
+                title: "Não autenticado",
+                description: "Você precisa estar logado para cadastrar uma fazenda.",
+            });
+            return;
+        }
+
+        const form = event.currentTarget;
+        const farmName = (form.elements.namedItem('farm-name') as HTMLInputElement).value;
+        const farmLocation = (form.elements.namedItem('farm-location') as HTMLInputElement).value;
+        
+        const farmsCollection = collection(firestore, 'users', user.uid, 'farms');
+        
+        addDocumentNonBlocking(farmsCollection, {
+            name: farmName,
+            location: farmLocation,
+        });
+
         toast({
             title: "Fazenda Cadastrada!",
             description: "A nova fazenda foi cadastrada com sucesso.",
@@ -44,11 +68,11 @@ export default function NewFarmPage() {
             <CardContent className="space-y-4">
                 <div className="space-y-2">
                     <Label htmlFor="farm-name">Nome da Fazenda</Label>
-                    <Input id="farm-name" placeholder="Ex: Fazenda Santa Maria" required />
+                    <Input id="farm-name" name="farm-name" placeholder="Ex: Fazenda Santa Maria" required />
                 </div>
                  <div className="space-y-2">
                     <Label htmlFor="farm-location">Localização</Label>
-                    <Input id="farm-location" placeholder="Ex: Goiás, BR" required />
+                    <Input id="farm-location" name="farm-location" placeholder="Ex: Goiás, BR" required />
                 </div>
             </CardContent>
             <CardFooter>

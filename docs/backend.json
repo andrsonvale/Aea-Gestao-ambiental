@@ -1,234 +1,72 @@
 {
   "entities": {
-    "Form": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Form",
+    "Farm": {
+      "title": "Farm",
       "type": "object",
-      "description": "Represents a form definition.",
+      "description": "Represents a farm.",
       "properties": {
-        "id": {
+        "name": {
           "type": "string",
-          "description": "Unique identifier for the form."
+          "description": "Name of the farm."
         },
-        "title": {
+        "location": {
           "type": "string",
-          "description": "Title of the form."
-        },
-        "description": {
-          "type": "string",
-          "description": "Description of the form."
-        },
-        "fields": {
-          "type": "array",
-          "description": "Array of field definitions for the form.",
-          "items": {
-            "type": "string"
-          }
+          "description": "Location of the farm."
         }
       },
-      "required": [
-        "id",
-        "title",
-        "fields"
-      ]
+      "required": ["name", "location"]
     },
-    "FormField": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "FormField",
+    "Survey": {
+      "title": "Survey",
       "type": "object",
-      "description": "Represents a field within a form.",
+      "description": "Represents a survey submission for a farm.",
       "properties": {
-        "id": {
+        "farmId": {
           "type": "string",
-          "description": "Unique identifier for the form field."
-        },
-        "formId": {
-          "type": "string",
-          "description": "Reference to Form. (Relationship: Form 1:N FormField)"
-        },
-        "label": {
-          "type": "string",
-          "description": "Label for the form field."
-        },
-        "type": {
-          "type": "string",
-          "description": "Type of the form field (e.g., text, number, date)."
-        },
-        "required": {
-          "type": "boolean",
-          "description": "Indicates if the field is required."
-        }
-      },
-      "required": [
-        "id",
-        "formId",
-        "label",
-        "type",
-        "required"
-      ]
-    },
-    "FormSubmission": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "FormSubmission",
-      "type": "object",
-      "description": "Represents a submission of a form.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the form submission."
-        },
-        "formId": {
-          "type": "string",
-          "description": "Reference to Form. (Relationship: Form 1:N FormSubmission)"
+          "description": "Reference to the Farm this survey belongs to."
         },
         "submittedAt": {
           "type": "string",
-          "description": "Timestamp of when the form was submitted.",
+          "description": "Timestamp of when the survey was submitted.",
           "format": "date-time"
         },
-        "fieldValues": {
+        "questions": {
           "type": "array",
-          "description": "Array of field values for the submission.",
+          "description": "Array of questions and answers for the survey.",
           "items": {
-            "type": "string"
+            "type": "object",
+            "properties": {
+              "question": { "type": "string" },
+              "answer": { "type": "string" }
+            },
+            "required": ["question", "answer"]
           }
         }
       },
-      "required": [
-        "id",
-        "formId",
-        "submittedAt",
-        "fieldValues"
-      ]
-    },
-    "FieldValue": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "FieldValue",
-      "type": "object",
-      "description": "Represents a value for a specific field in a form submission.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the field value."
-        },
-        "formSubmissionId": {
-          "type": "string",
-          "description": "Reference to FormSubmission. (Relationship: FormSubmission 1:N FieldValue)"
-        },
-        "formFieldId": {
-          "type": "string",
-          "description": "Reference to FormField. (Relationship: FormField 1:N FieldValue)"
-        },
-        "value": {
-          "type": "string",
-          "description": "Value of the field."
-        }
-      },
-      "required": [
-        "id",
-        "formSubmissionId",
-        "formFieldId",
-        "value"
-      ]
+      "required": ["farmId", "submittedAt", "questions"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
       {
-        "path": "/users/{userId}/forms/{formId}",
+        "path": "/users/{userId}/farms/{farmId}",
         "definition": {
-          "entityName": "Form",
-          "schema": {
-            "$ref": "#/backend/entities/Form"
-          },
-          "description": "Stores form definitions. Path-based ownership ensures only the user can access these forms.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the form."
-            },
-            {
-              "name": "formId",
-              "description": "The unique ID of the form."
-            }
-          ]
+          "entityName": "Farm",
+          "schema": { "$ref": "#/backend/entities/Farm" },
+          "description": "Stores farm definitions. Path-based ownership ensures only the user can access their own farms."
         }
       },
       {
-        "path": "/users/{userId}/forms/{formId}/formFields/{formFieldId}",
+        "path": "/users/{userId}/farms/{farmId}/surveys/{surveyId}",
         "definition": {
-          "entityName": "FormField",
-          "schema": {
-            "$ref": "#/backend/entities/FormField"
-          },
-          "description": "Stores fields associated with a specific form. Path-based ownership ensures only the form owner can access these fields.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the form."
-            },
-            {
-              "name": "formId",
-              "description": "The ID of the form to which the field belongs."
-            },
-            {
-              "name": "formFieldId",
-              "description": "The unique ID of the form field."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/formSubmissions/{formSubmissionId}",
-        "definition": {
-          "entityName": "FormSubmission",
-          "schema": {
-            "$ref": "#/backend/entities/FormSubmission"
-          },
-          "description": "Stores form submission data. Path-based ownership ensures only the user can access these submissions.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the submission."
-            },
-            {
-              "name": "formSubmissionId",
-              "description": "The unique ID of the form submission."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/formSubmissions/{formSubmissionId}/fieldValues/{fieldValueId}",
-        "definition": {
-          "entityName": "FieldValue",
-          "schema": {
-            "$ref": "#/backend/entities/FieldValue"
-          },
-          "description": "Stores values for specific fields within a form submission. Path-based ownership ensures only the user can access these field values.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The ID of the user who owns the submission."
-            },
-            {
-              "name": "formSubmissionId",
-              "description": "The ID of the form submission to which the field value belongs."
-            },
-            {
-              "name": "fieldValueId",
-              "description": "The unique ID of the field value."
-            }
-          ]
+          "entityName": "Survey",
+          "schema": { "$ref": "#/backend/entities/Survey" },
+          "description": "Stores survey submissions for a specific farm. Path-based ownership ensures only the farm owner can access these surveys."
         }
       }
-    ],
-    "reasoning": "The Firestore data structure is designed to support form creation, submission, and storage, both online and offline (through local storage with eventual sync). It prioritizes authorization independence by structuring data such that access control can be enforced without relying on hierarchical `get()` calls, thus improving security and enabling atomic operations.\n\nForms, FormFields, FormSubmissions, and FieldValues are structured in hierarchical collections under the `users` collection. This path-based ownership ensures that each user can only access their own forms and submissions. There is no need for membership maps or existence checks since a user can only access data under its own `userId` path.\n\nThe structure facilitates QAPs (Rules Are Not Filters) because list operations are scoped to the user's own data. The security rules can easily enforce that a user can only list documents under their `users/{userId}` path, without needing to filter based on document content.\n\nSince the application will use local storage to persist information offline, the structure of the data in Firestore resembles the local storage structure. It can be automatically pushed to a regular SQL database server when the app detects the internet is available."
+    ]
   }
 }
