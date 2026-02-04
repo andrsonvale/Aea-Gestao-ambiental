@@ -18,7 +18,7 @@ export default function Home() {
         <Card className="w-full shadow-lg">
           <CardHeader>
             <CardTitle className="text-2xl">Crie Suas Perguntas</CardTitle>
-            <CardDescription>Adicione quantos campos de pergunta forem necessários.</CardDescription>
+            <CardDescription>Crie perguntas e depois adicione as respostas.</CardDescription>
           </CardHeader>
           <CardContent>
             <SurveyForm />

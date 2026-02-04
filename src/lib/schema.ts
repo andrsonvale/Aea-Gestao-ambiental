@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const formSchema = z.object({
-  additionalQuestions: z.array(z.object({
-    text: z.string().min(1, { message: "Este campo não pode estar vazio." })
+  questions: z.array(z.object({
+    question: z.string().min(1, { message: "A pergunta não pode estar vazia." }),
+    answer: z.string().min(1, { message: "A resposta não pode estar vazia." }),
   })).optional(),
 });
