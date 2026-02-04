@@ -1,0 +1,150 @@
+/**
+ * Core Philosophy: This ruleset implements a strict, path-based user ownership model.
+ * All user-generated content, including forms, fields, and submissions, is siloed
+ * within a user-specific document tree. This ensures that a user can only ever access
+ * their own data, providing strong privacy and security by default.
+ *
+ * Data Structure: The data is organized hierarchically under the top-level `/users`
+ * collection. Each user's data is located at `/users/{userId}`, with subcollections
+ * for `forms`, `formSubmissions`, and their respective nested data. This structure is
+ * designed to be simple, performant, and easy to secure.
+ *
+ * Key Security Decisions:
+ * - User Isolation: All rules are predicated on matching the authenticated user's ID
+ *   (`request.auth.uid`) with the `{userId}` wildcard in the document path.
+ * - No Public Data: There are no publicly readable or writable collections. All
+ *   access requires authentication.
+ * - User Listing Disabled: Listing the top-level `/users` collection is explicitly
+ *   forbidden to protect user privacy and prevent enumeration attacks.
+ * - Self-Creation of User Profile: A user is permitted to create their own root
+ *   document (e.g., `/users/{auth.uid}`), but they cannot read, update, or delete
+ *   any other user's root document.
+ *
+ * Denormalization for Authorization: The security model leverages the Firestore
+ * path as the primary source of authorization information, a technique known as
+ * path-based security. This eliminates the need for slow and costly `get()` calls
+ * to parent documents for authorization checks. For example, a rule on a `formField`
+ * document can authorize access based solely on the `{userId}` in its path without
+ * needing to fetch the parent `form` or `user` document.
+ *
+ * Structural Segregation: This ruleset does not require structural segregation
+ * between public and private data, as the entire data model is private and already
+ * segregated by user.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for readable, reusable logic
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Checks if the requesting user's ID matches the userId in the path.
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Ensures a document exists before an update or delete, and confirms ownership.
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * @description Secures the root user document. Allows a user to create their
+     *              own user document but prevents reading, updating, or deleting
+     *              any user documents. Disables listing of all users.
+     * @path /users/{userId}
+     * @allow A new user (auth.uid: 'newUser123') creating their own user profile
+     *        (create) at /users/newUser123.
+     * @deny An authenticated user (auth.uid: 'userABC') trying to list all users
+     *       (list) at /users.
+     * @principle Enforces self-creation for user profiles while protecting privacy by
+     *            disallowing user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Secures a user's collection of forms. Only the authenticated
+     *              owner can create, read, update, or delete their own forms.
+     * @path /users/{userId}/forms/{formId}
+     * @allow A user (auth.uid: 'user123') creating a new form (create) at
+     *        /users/user123/forms/formABC.
+     * @deny A different user (auth.uid: 'user456') trying to read a form (get) at
+     *       /users/user123/forms/formABC.
+     * @principle Restricts access to a user's own data tree, enforcing the core
+     *            ownership model of the application.
+     */
+    match /users/{userId}/forms/{formId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures the fields within a user's form. Access is inherited
+     *              from the parent form's ownership.
+     * @path /users/{userId}/forms/{formId}/formFields/{formFieldId}
+     * @allow A user (auth.uid: 'user123') reading fields (list) for their own
+     *        form at /users/user123/forms/formABC/formFields.
+     * @deny An anonymous user trying to create a field (create) in any form.
+     * @principle Inherits ownership from the user path, ensuring only the creator
+     *            can manage their form's structure. Also validates relational
+     *            integrity on create/update.
+     */
+    match /users/{userId}/forms/{formId}/formFields/{formFieldId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.formId == formId;
+      allow update: if isExistingOwner(userId) && request.resource.data.formId == resource.data.formId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures a user's form submissions. Only the authenticated owner
+     *              can access their submission data.
+     * @path /users/{userId}/formSubmissions/{formSubmissionId}
+     * @allow A user (auth.uid: 'user123') reading a submission (get) at
+     *        /users/user123/formSubmissions/sub789.
+     * @deny A different user (auth.uid: 'user456') trying to delete a submission
+     *       (delete) at /users/user123/formSubmissions/sub789.
+     * @principle Restricts access to a user's own data tree, applying the ownership
+     *            model to user-submitted data.
+     */
+    match /users/{userId}/formSubmissions/{formSubmissionId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures the individual field values within a submission. Access
+     *              is inherited from the parent submission's ownership.
+     * @path /users/{userId}/formSubmissions/{formSubmissionId}/fieldValues/{fieldValueId}
+     * @allow A user (auth.uid: 'user123') listing all field values (list) for their
+     *        own submission at /users/user123/formSubmissions/sub789/fieldValues.
+     * @deny A different user (auth.uid: 'user456') trying to create a field value
+     *       (create) in another user's submission.
+     * @principle Inherits ownership from the user path, protecting the granular data
+     *            within a submission. Also validates relational integrity on
+     *            create/update.
+     */
+    match /users/{userId}/formSubmissions/{formSubmissionId}/fieldValues/{fieldValueId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.formSubmissionId == formSubmissionId;
+      allow update: if isExistingOwner(userId) && request.resource.data.formSubmissionId == resource.data.formSubmissionId;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
