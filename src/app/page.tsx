@@ -3,14 +3,13 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card';
-import { ChevronRight, PlusCircle, LogOut } from 'lucide-react';
+import { ChevronRight, PlusCircle } from 'lucide-react';
 import { Auth } from '@/components/auth';
-import { useUser, useAuth, useCollection, useMemoFirebase, useFirestore } from '@/firebase';
+import { useUser, useCollection, useMemoFirebase, useFirestore } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 function Dashboard() {
   const { user } = useUser();
-  const auth = useAuth();
   const firestore = useFirestore();
 
   const farmsQuery = useMemoFirebase(() => {
@@ -39,10 +38,6 @@ function Dashboard() {
                 Cadastrar Fazenda
               </Button>
             </Link>
-            <Button variant="outline" onClick={() => auth.signOut()}>
-                <LogOut className="mr-2" />
-                Sair
-            </Button>
           </div>
         </div>
 
